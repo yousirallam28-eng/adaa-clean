@@ -84,6 +84,7 @@ document.addEventListener('click',async e=>{
       const fd=new FormData(form);const saveButton=document.querySelector('[data-action="save-evaluation"]');const data={teacherId:Number(fd.get('teacherId')),date:fd.get('date'),replace:saveButton?.dataset.replace==='1',criteria:{}};
       for(const c of criteria){const value=fd.get(`score-${c.key}`);if(!String(value||'').trim()){document.getElementById('form-error').innerHTML='<div class="flash error">أدخل درجة أمام كل معيار.</div>';return;}data.criteria[c.key]={score:Number(value),comment:fd.get(`comment-${c.key}`),deductionReason:fd.get(`reason-${c.key}`)};}
       for(const key of ['strengths','weaknesses','behaviorNote','goalsNote','teachingNote','generalNote'])data[key]=fd.get(key);
+      if(evalPhoto.data)data.photo=evalPhoto.data;else if(evalPhoto.remove)data.removePhoto=true;
       state.modalBusy=true;el.disabled=true;
       try{const result=await api('/api/evaluations',{method:'POST',body:JSON.stringify(data)});state.modalBusy=false;state.modal='';toast(result.updated?'تم تحديث تقييم هذا اليوم وسُجل التعديل.':'تم حفظ التقييم اليومي.');await renderPage();}
       catch(error){state.modalBusy=false;el.disabled=false;document.getElementById('form-error').innerHTML=`<div class="flash error">${esc(error.message)}</div>`;}
